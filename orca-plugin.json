@@ -7,7 +7,10 @@
   "version": "0.1.0",
   "description": "Solidity for Orca: syntax highlighting, Foundry/Hardhat project detection, one-command compile with parsed errors, and a status bar build indicator.",
   "license": "MIT",
-  "engines": { "orca": ">=1.4.248" },
+  "repository": "https://github.com/abipalli/solidity-orca",
+  "engines": {
+    "orca": ">=1.4.248"
+  },
   "pluginApi": 1,
   "main": "main.ts",
   "contributes": {
@@ -18,21 +21,45 @@
         "scopeName": "source.solidity",
         "path": "syntaxes/solidity.tmLanguage.json",
         "configuration": "syntaxes/language-configuration.json",
-        "extensions": [".sol"]
+        "extensions": [
+          ".sol"
+        ]
       }
     ],
     "commands": [
-      { "id": "solidity.compile", "title": "Solidity: Compile Project", "when": "workspace" },
-      { "id": "solidity.test", "title": "Solidity: Run Tests", "when": "workspace" }
+      {
+        "id": "solidity.compile",
+        "title": "Solidity: Compile Project",
+        "when": "workspace"
+      },
+      {
+        "id": "solidity.test",
+        "title": "Solidity: Run Tests",
+        "when": "workspace"
+      }
     ],
     "statusBarItems": [
-      { "id": "solidity-status", "text": "Solidity", "icon": "hammer", "command": "solidity.compile", "tooltip": "Compile Solidity project" }
+      {
+        "id": "solidity-status",
+        "text": "Solidity",
+        "icon": "hammer",
+        "command": "solidity.compile",
+        "tooltip": "Compile Solidity project"
+      }
     ]
   },
   "capabilities": [
-    { "kind": "workspace:read" },
-    { "kind": "terminal:send" },
-    { "kind": "notifications:show" },
-    { "kind": "storage:own" }
+    {
+      "kind": "workspace:read"
+    },
+    {
+      "kind": "terminal:send"
+    },
+    {
+      "kind": "notifications:show"
+    },
+    {
+      "kind": "storage:own"
+    }
   ]
 }
