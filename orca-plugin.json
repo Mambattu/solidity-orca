@@ -7,7 +7,7 @@
   "version": "0.1.0",
   "description": "Solidity for Orca: syntax highlighting, Foundry/Hardhat project detection, one-command compile with parsed errors, and a status bar build indicator.",
   "license": "MIT",
-  "repository": "https://github.com/abipalli/solidity-orca",
+  "repository": "https://github.com/Mambattu/solidity-orca",
   "engines": {
     "orca": ">=1.4.248"
   },
