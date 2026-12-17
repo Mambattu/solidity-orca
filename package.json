@@ -1,0 +1,16 @@
+{
+  "name": "solidity-orca",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Solidity support plugin for the Orca IDE",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "test": "node --test 'test/*.test.ts'",
+    "typecheck": "tsc -p .",
+    "types": "orca plugin types .",
+    "validate": "orca plugin validate . --json",
+    "dev": "orca plugin dev watch . --check --json"
+  },
+  "engines": { "node": ">=22.18" }
+}
