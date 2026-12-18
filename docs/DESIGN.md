@@ -2,7 +2,12 @@
 
 ## Ground rules from Orca's plugin system (host API 1.10)
 
-Checked against `orca/skill-guides/orca-plugin-authoring/` and `orca/src/main/plugins/`:
+Checked against `orca/skill-guides/orca-plugin-authoring/` and `orca/src/main/plugins/`, then
+re-checked on 2026-12-18 against upstream `stablyai/orca` `main` (889c773e0) because the local
+checkout was stale. The re-check changed nothing below: the manifest reference
+(`docs/reference/plugin-manifest.md`) still has no language-server, diagnostics or
+completion contribution point, and the reserved points (`agentHarnesses`, `skills`, `taskSources`,
+`connections`, `sidebarCards`) are unrelated.
 
 - Plugins declare an `execution` profile. Syntaxes are `data` (no approval); anything with `main`
   is `trusted-worker` and needs user approval. This plugin is one `trusted-worker` plugin.
@@ -20,7 +25,7 @@ Checked against `orca/skill-guides/orca-plugin-authoring/` and `orca/src/main/pl
 
 | Nomic feature | Orca today | Needs |
 | --- | --- | --- |
-| Syntax highlighting | **Done** (same grammar) | – |
+| Syntax highlighting | **Redundant**: core Orca already highlights `.sol` (stablyai/orca#20928, Monaco `sol`). The plugin's grammar replaces it, because `sol` is not in `PLUGIN_PROTECTED_CORE_LANGUAGES`; whether it looks better is unjudged | Side-by-side check, then keep or drop `contributes.syntaxes` |
 | Bracket / comment config | **Done** | – |
 | Hardhat / Foundry project detection | **Done** (`src/project.ts`) | – |
 | Compile + errors | **Partial**: command output text and status bar | Problems panel (M1); inline squiggles need host work |
@@ -35,19 +40,21 @@ Checked against `orca/skill-guides/orca-plugin-authoring/` and `orca/src/main/pl
 ## Strategy for the blocked rows
 
 Nomic's server is separable: `@nomicfoundation/solidity-language-server` (MIT, v0.9.3 on npm, bin
-`nomicfoundation-solidity-language-server`, LSP over stdio) is published on its own. So parity does
-not mean reimplementing a language server; it means **Orca gaining a generic LSP client**. The
-proposal to upstream (`docs/HOST-PROPOSAL.md`, to be written, M1):
+`nomicfoundation-solidity-language-server`, LSP over stdio) is published on its own. Full parity
+therefore needs **Orca to gain an LSP client**, not a reimplemented server. But upstream has
+already taken a position on that (issue stablyai/orca#14872): maintainers are holding off on
+built-in LSP because a server per open worktree is heavy on RAM, and servers run repo code, so they
+need a trust model. A generic `contributes.languageServers` proposal would have to answer both,
+so it is a long shot and is **not** the first thing to pitch.
 
-1. `contributes.languageServers: [{ id, languages, command, args, rootMarkers }]` (stdio), gated
-   by a new capability, started per workspace root.
-2. Orca's editor wires the standard LSP features (diagnostics → markers, completion, hover,
-   definition, references, rename, formatting) for any contributed server.
-3. This plugin then contributes the Nomic server (or a vendored copy) with `rootMarkers`
-   `hardhat.config.*`, `foundry.toml`, `remappings.txt`. Benefits every language plugin, not just
-   Solidity, which makes it a far better upstream pitch than a Solidity-only API.
+What upstream shipped instead is zero-daemon Go to Definition, references and symbol search built
+on ripgrep plus tree-sitter (`src/renderer/src/lib/editor/navigation/`). Solidity is not among its
+12 grammars, and the grammars come from `@vscode/tree-sitter-wasm@0.3.1`, which bundles no
+Solidity wasm. Adding Solidity there means vendoring a `tree-sitter-solidity` wasm plus a
+definition query: a real, reviewable contribution, but larger than #20928 (one line). That is the
+better upstream route; the LSP proposal stays as a fallback. Neither is started.
 
-Until that lands, M1 builds the best experience the current surface allows.
+Until either lands, M1 builds the best experience the current surface allows.
 
 ## Architecture
 
@@ -74,10 +81,11 @@ stays thin because it can only be exercised inside Orca.
   to a settings-supplied path; wire `resolveSolcVersion` for the plain-solc path; remappings.
 - **M3** Hardhat/Foundry conveniences: run single test under cursor (needs active-file API),
   `anvil` / `hardhat node` terminals, gas report command.
-- **M4** Contingent on host LSP support: contribute the Nomic language server; retire the
-  parser-based diagnostics path.
-- Catalog publishing (`orca-plugin` topic, tag `v<version>`, `orca plugin release-entry`) only
-  when asked.
+- **M4** Upstream: tree-sitter Solidity go-to-definition (vendored wasm + query) first; a generic
+  language-server contribution point only if maintainers' RAM/trust concerns are answered. If an
+  LSP client lands, contribute the Nomic server and retire the parser-based diagnostics path.
+- Catalog: listed as `mambattu.solidity` (v0.1.0; `status.json` in `stablyai/orca-community-plugins`
+  shows `listed` as of 2026-12-18). Each release needs a new `vX.Y.Z` tag; versions are permanent.
 
 ## Open questions (verify inside a running Orca before relying on them)
 
